@@ -28,4 +28,10 @@ public class AuthOptions
     /// anyone who can read the log could log in as anyone.
     /// </summary>
     public bool LogCodes { get; set; }
+
+    /// <summary>
+    /// When false, logging in needs only the mobile number: no SMS code. Anyone who types a
+    /// number, the organiser's included, is logged in as that number.
+    /// </summary>
+    public bool RequireCode { get; set; } = true;
 }
