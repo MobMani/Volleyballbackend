@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="VolleyBall.Api.Tests/VolleyBall.Api.Tests.csproj" />
-  <Project Path="VolleyBall.Api/VolleyBall.Api.csproj" />
-</Solution>

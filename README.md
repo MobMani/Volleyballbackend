@@ -6,8 +6,8 @@ JSON files in `VolleyBall.Api/App_Data`. The API handles logging in, checks ever
 the rules, saves it, and tells every open app what changed.
 
 ```
-  VolleyBall.slnx                 open this in Visual Studio
   VolleyBall.Api/
+    VolleyBall.Api.csproj         open this in Visual Studio
     App_Data/                     the data (.json) and uploaded pictures (uploads/)
     Auth/                         SMS log-in codes, tokens, settings
     Controllers/                  the HTTP endpoints, and who may call each one
@@ -20,7 +20,6 @@ the rules, saves it, and tells every open app what changed.
     Storage/DataStore.cs          all the files, and the one lock that changes go through
     Storage/JsonFileStore.cs      reads and writes one JSON file safely
     VolleyBall.Api.http           example requests for Visual Studio / VS Code
-  VolleyBall.Api.Tests/           xUnit tests
 ```
 
 ## Run it
@@ -29,16 +28,12 @@ the rules, saves it, and tells every open app what changed.
 dotnet run --project VolleyBall.Api
 ```
 
-The API listens on http://localhost:5080. In Visual Studio, open `VolleyBall.slnx` and press
-F5. The description of every endpoint is at http://localhost:5080/openapi/v1.json while developing.
+The API listens on http://localhost:5080. In Visual Studio, open `VolleyBall.Api/VolleyBall.Api.csproj`
+and press F5. The description of every endpoint is at http://localhost:5080/openapi/v1.json while developing.
 
 **Swagger UI** (development only): http://localhost:5080/swagger lists every endpoint and lets you
 try it. For the ones with a padlock, call `POST /api/auth/login` with `{ "phone": "..." }`, copy the
 `token` from the answer, click **Authorize** and paste it (without "Bearer ").
-
-```
-dotnet test
-```
 
 ### With the Angular app
 
