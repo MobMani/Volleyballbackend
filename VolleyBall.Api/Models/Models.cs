@@ -24,6 +24,10 @@ public class Tournament
     /// <summary>1, 3 or 5.</summary>
     public int BestOf { get; set; } = 5;
     public PointsConfig Points { get; set; } = new();
+    /// <summary>Points to win a set (with a 2-point lead). Leave out for 25.</summary>
+    public int? SetPoints { get; set; }
+    /// <summary>Points to win the deciding set, e.g. the 5th of 5. Leave out for 15.</summary>
+    public int? DecidingSetPoints { get; set; }
 }
 
 public class Team

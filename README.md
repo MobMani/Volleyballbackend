@@ -57,7 +57,7 @@ implements `ISmsSender` in `Auth/SmsSender.cs`, and register it in `Program.cs` 
 
 | Who              | How the API knows                              | May                                        |
 | ---------------- | ---------------------------------------------- | ------------------------------------------ |
-| Organiser        | Number is in `Auth:Admins`                     | Everything below                           |
+| Organiser        | Number is in `Auth:Admins`                     | Everything below, plus matches and scores  |
 | Team bidder      | Number is the team's bidder number (organiser) | Enter the auction room, bid for their team |
 | Player           | Number is a registered player's                | Join and leave tournaments                 |
 | Anyone logged in |                                                | Register themselves as a player, once      |
@@ -105,10 +105,27 @@ Changes:
 | `POST\|DELETE /api/room/me`                     | team bidder | Enter or leave the room                     |
 | `POST /api/room/bids`                           | team bidder | `{playerId, amount}`: what they saw         |
 | `DELETE /api/room/{teamId}`                     | organiser   | Take a bidder out of the room               |
+| `POST /api/matches`                             | organiser   | Add `{homeId, awayId, dateTime, venue}`     |
+| `PUT /api/matches/{id}`                         | organiser   | Change teams, time, venue; the score stays  |
+| `PUT /api/matches/{id}/score`                   | organiser   | `{status, sets: [{home, away}]}`            |
+| `DELETE /api/matches/{id}`                      | organiser   |                                             |
 | `POST /api/admin/reload`                        | organiser   | Read the files again after editing by hand  |
 
 A refused change returns an error whose `title` is a message for the person, e.g.
 `409 {"title": "Your bid was not taken. Someone may have bid first. Try again."}`.
+
+## Scores
+
+`PUT /api/matches/{id}/score` checks the score with `Services/SetRules.cs` before saving:
+
+- A set is won at 25 points (15 in the deciding set) with a 2-point lead; past that it goes on until
+  one team leads by 2 (26-24, 27-25). `setPoints` and `decidingSetPoints` in `tournament.json`
+  change the numbers.
+- `upcoming` has no sets. `live` may have the last set still going on. `completed` needs every set
+  finished and a winner, and no set after the match was won.
+- `dateTime` is local time, `yyyy-MM-ddTHH:mm`.
+
+The app sends the whole score on every tap, so a lost or repeated request cannot add a point twice.
 
 ## How the JSON files work without a database
 

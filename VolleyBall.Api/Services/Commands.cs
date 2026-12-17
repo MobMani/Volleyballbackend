@@ -6,6 +6,9 @@ namespace VolleyBall.Api.Services;
 public record NewTeam(string Name, string ShortName, string? Logo);
 public record NewPlayer(string Name, string Position, string? Photo, int? JerseyNo);
 public record NewTournament(string Name, string StartDate, string? EndDate, string Format);
+/// <summary>Who plays, when and where. dateTime is local time, "2026-12-20T16:00".</summary>
+public record MatchDetails(string HomeId, string AwayId, string DateTime, string? Venue);
+public record MatchScore(string Status, List<SetScore> Sets);
 
 /// <summary>Who the logged-in number is, besides the organiser.</summary>
 public record Identity(string? PlayerId, string? BidderTeamId);
@@ -55,7 +58,7 @@ public class Commands(DataStore data, ImageStore images)
         if (d.Auction.Lot?.Bids.Any(b => b.TeamId == teamId) == true)
             throw Conflict("This team has bid on the player up for auction. Finish that player first.");
         if (d.Matches.Any(m => m.HomeId == teamId || m.AwayId == teamId))
-            throw Conflict("This team has matches. Remove them from matches.json first.");
+            throw Conflict("This team has matches. Delete its matches first.");
         d.Teams.RemoveAll(t => t.Id == teamId);
         foreach (var p in d.Players.Where(p => p.TeamId == teamId))
         {
@@ -200,6 +203,63 @@ public class Commands(DataStore data, ImageStore images)
         if (d.Entries.TryGetValue(tournamentId, out var ids)) ids.Remove(playerId);
     });
 
+    // ---- Matches ----
+
+    /// <summary>Adds a fixture. Ids are numbers as text: "1", "2", ...</summary>
+    public Task<Match> AddMatch(MatchDetails m) => data.ChangeAsync(d =>
+    {
+        var match = new Match
+        {
+            Id = (d.Matches.Select(x => int.TryParse(x.Id, out var n) ? n : 0).DefaultIfEmpty(0).Max() + 1).ToString(),
+        };
+        ApplyDetails(d, match, m);
+        d.Matches.Add(match);
+        return match;
+    });
+
+    /// <summary>Changes who plays, when and where. The score is kept.</summary>
+    public Task<Match> UpdateMatch(string id, MatchDetails m) => data.ChangeAsync(d =>
+    {
+        var match = FindMatch(d, id);
+        ApplyDetails(d, match, m);
+        return match;
+    });
+
+    /// <summary>
+    /// Sets the status and set scores, e.g. during the match (live) and at the end (completed).
+    /// The points table follows from the completed matches.
+    /// </summary>
+    public Task<Match> SetScore(string id, MatchScore score) => data.ChangeAsync(d =>
+    {
+        var match = FindMatch(d, id);
+        var sets = score.Sets ?? [];
+        if (SetRules.CheckMatch(score.Status, sets, d.Tournament) is { } problem) throw new AppException(problem);
+        match.Status = score.Status;
+        match.Sets = sets.Select(x => new SetScore { Home = x.Home, Away = x.Away }).ToList();
+        return match;
+    });
+
+    public Task DeleteMatch(string id) => data.ChangeAsync(d =>
+    {
+        if (d.Matches.RemoveAll(m => m.Id == id) == 0) throw AppException.NotFound("There is no such match.");
+    });
+
+    private static void ApplyDetails(DataStore.Draft d, Match match, MatchDetails m)
+    {
+        FindTeam(d, m.HomeId);
+        FindTeam(d, m.AwayId);
+        if (m.HomeId == m.AwayId) throw new AppException("A team cannot play itself.");
+        if (!System.DateTime.TryParseExact(m.DateTime, ["yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss"],
+                System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var when))
+            throw new AppException("Enter the date and time of the match.");
+        var venue = m.Venue?.Trim() ?? "";
+        if (venue.Length > 60) throw new AppException("Venue can be 60 characters at most.");
+        match.HomeId = m.HomeId;
+        match.AwayId = m.AwayId;
+        match.DateTime = when.ToString("yyyy-MM-ddTHH:mm");
+        match.Venue = venue;
+    }
+
     // ---- Auction ----
 
     public Task SetAuctionSettings(AuctionSettings s) => data.ChangeAsync(d =>
@@ -313,6 +373,9 @@ public class Commands(DataStore data, ImageStore images)
 
     private static Team FindTeam(DataStore.Draft d, string id) =>
         d.Teams.FirstOrDefault(t => t.Id == id) ?? throw AppException.NotFound("There is no such team.");
+
+    private static Match FindMatch(DataStore.Draft d, string id) =>
+        d.Matches.FirstOrDefault(m => m.Id == id) ?? throw AppException.NotFound("There is no such match.");
 
     private static Player FindPlayer(DataStore.Draft d, string id) =>
         d.Players.FirstOrDefault(p => p.Id == id) ?? throw AppException.NotFound("There is no such player.");
