@@ -1,0 +1,18 @@
+@api = http://localhost:5080/api
+
+GET {{api}}/tournament
+
+###
+GET {{api}}/rules
+
+###
+GET {{api}}/teams
+
+###
+GET {{api}}/players
+
+###
+GET {{api}}/matches?status=completed
+
+###
+GET {{api}}/standings

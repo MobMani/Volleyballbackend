@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Match format",
+    "text": "Best of 5 sets. The first team to win 3 sets wins the match."
+  },
+  {
+    "title": "Winning a set",
+    "text": "Sets 1 to 4 go to 25 points and set 5 goes to 15. A team must lead by 2."
+  },
+  {
+    "title": "Players on court",
+    "text": "6 players a side, rotating clockwise each time they win back the serve."
+  },
+  {
+    "title": "Ball contacts",
+    "text": "Up to 3 touches to return the ball. A block does not count as a touch."
+  },
+  {
+    "title": "Faults",
+    "text": "Touching the net during play, a double hit, or stepping on the line while serving."
+  },
+  {
+    "title": "Time-outs",
+    "text": "2 per team in each set, 30 seconds each."
+  }
+]

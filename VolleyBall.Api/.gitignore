@@ -1,0 +1,5 @@
+bin/
+obj/
+# Temporary and previous copies written by JsonFileStore
+App_Data/*.tmp
+App_Data/*.bak

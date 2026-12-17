@@ -1,0 +1,12 @@
+{
+  "name": "Village Volley Cup",
+  "startDate": "2026-12-12",
+  "endDate": "2026-12-20",
+  "bestOf": 5,
+  "points": {
+    "win": 3,
+    "decidingSetWin": 2,
+    "decidingSetLoss": 1,
+    "loss": 0
+  }
+}
