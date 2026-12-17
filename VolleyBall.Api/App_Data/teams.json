@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "id": "a",
+    "name": "AVC",
+    "shortName": "A",
+    "logo": "/api/uploads/teams/a-038be645e3.webp"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "settings": {
+    "purse": 1000,
+    "basePrice": 20,
+    "increment": 10,
+    "maxSquad": 12
+  },
+  "unsold": [],
+  "joined": {}
+}
