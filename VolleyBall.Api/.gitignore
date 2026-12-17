@@ -3,3 +3,6 @@ obj/
 # Temporary and previous copies written by JsonFileStore
 App_Data/*.tmp
 App_Data/*.bak
+# Mobile numbers and pictures entered in the app: never commit these
+App_Data/private.json
+App_Data/uploads/

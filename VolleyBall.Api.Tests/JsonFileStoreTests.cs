@@ -5,52 +5,69 @@ namespace VolleyBall.Api.Tests;
 
 public class JsonFileStoreTests
 {
-    private static JsonFileStore<List<Team>> Open(string folder) =>
-        new(Path.Combine(folder, "teams.json"), () => [], TestData.Json);
+    private static DataStore Open(string folder) => new(folder, TestData.Json);
 
     [Fact]
-    public void Creates_a_missing_file_empty()
+    public void Creates_missing_files_empty()
     {
         var folder = TestData.NewFolder();
         var store = Open(folder);
-        Assert.Empty(store.Value);
+        Assert.Empty(store.Teams.Value);
         Assert.Equal("[]", File.ReadAllText(Path.Combine(folder, "teams.json")).Trim());
+        Assert.True(File.Exists(Path.Combine(folder, "private.json")));
     }
 
     [Fact]
     public async Task Saves_changes_and_reads_them_back_after_a_restart()
     {
         var folder = TestData.NewFolder();
-        await Open(folder).UpdateAsync(t => t.Add(new Team { Id = "smashers", Name = "Smashers" }));
+        await Open(folder).ChangeAsync(d => d.Teams.Add(new Team { Id = "smashers", Name = "Smashers" }));
 
         var reopened = Open(folder); // as if the API restarted
-        Assert.Equal("smashers", Assert.Single(reopened.Value).Id);
-        Assert.Contains("\"shortName\"", File.ReadAllText(reopened.FilePath)); // camelCase, like Angular
-        Assert.False(File.Exists(reopened.FilePath + ".tmp"));
-        Assert.True(File.Exists(reopened.FilePath + ".bak"));
+        Assert.Equal("smashers", Assert.Single(reopened.Teams.Value).Id);
+        var path = reopened.Teams.FilePath;
+        Assert.Contains("\"shortName\"", File.ReadAllText(path)); // camelCase, like Angular
+        Assert.False(File.Exists(path + ".tmp"));
+        Assert.True(File.Exists(path + ".bak"));
     }
 
     [Fact]
-    public async Task Leaves_the_data_unchanged_when_a_change_fails()
+    public async Task Saves_nothing_when_a_change_fails()
     {
         var store = Open(TestData.NewFolder());
-        await Assert.ThrowsAsync<InvalidOperationException>(() => store.UpdateAsync(t =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.ChangeAsync(d =>
         {
-            t.Add(new Team { Id = "half-done" });
+            d.Teams.Add(new Team { Id = "half-done" });
+            d.Private.Contacts["p1"] = "+919876543210";
             throw new InvalidOperationException("bad request");
         }));
-        Assert.Empty(store.Value);
-        Assert.Empty(Open(Path.GetDirectoryName(store.FilePath)!).Value);
+        Assert.Empty(store.Teams.Value);
+        Assert.Empty(Open(store.Folder).Private.Value.Contacts);
+    }
+
+    [Fact]
+    public async Task Saves_a_change_to_several_files_and_reports_what_changed()
+    {
+        var store = Open(TestData.NewFolder());
+        IReadOnlyList<string>? changed = null;
+        store.Changed += areas => changed = areas;
+        await store.ChangeAsync(d =>
+        {
+            d.Players.Add(new Player { Id = "p1" });
+            d.Private.Contacts["p1"] = "+919876543210";
+            _ = d.Teams; // read but not changed
+        });
+        Assert.Equal(["players", "private"], changed!.Order());
     }
 
     [Fact]
     public async Task Readers_keep_their_copy_while_a_change_is_saved()
     {
         var store = Open(TestData.NewFolder());
-        var before = store.Value;
-        await store.UpdateAsync(t => t.Add(new Team { Id = "a" }));
+        var before = store.Teams.Value;
+        await store.ChangeAsync(d => d.Teams.Add(new Team { Id = "a" }));
         Assert.Empty(before);
-        Assert.Single(store.Value);
+        Assert.Single(store.Teams.Value);
     }
 
     [Fact]
@@ -58,18 +75,18 @@ public class JsonFileStoreTests
     {
         var store = Open(TestData.NewFolder());
         await Task.WhenAll(Enumerable.Range(0, 50).Select(i =>
-            Task.Run(() => store.UpdateAsync(t => t.Add(new Team { Id = $"team{i}" })))));
+            Task.Run(() => store.ChangeAsync(d => d.Teams.Add(new Team { Id = $"team{i}" })))));
 
-        Assert.Equal(50, store.Value.Count);
-        Assert.Equal(50, Open(Path.GetDirectoryName(store.FilePath)!).Value.Count);
+        Assert.Equal(50, store.Teams.Value.Count);
+        Assert.Equal(50, Open(store.Folder).Teams.Value.Count);
     }
 
     [Fact]
     public async Task Reload_picks_up_a_file_edited_by_hand()
     {
         var store = Open(TestData.NewFolder());
-        File.WriteAllText(store.FilePath, """[{ "id": "x", "name": "X" }]""");
+        File.WriteAllText(store.Teams.FilePath, """[{ "id": "x", "name": "X" }]""");
         await store.ReloadAsync();
-        Assert.Equal("X", Assert.Single(store.Value).Name);
+        Assert.Equal("X", Assert.Single(store.Teams.Value).Name);
     }
 }

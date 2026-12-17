@@ -94,3 +94,71 @@ public class Standing
     public int RalliesLost { get; set; }
     public int Points { get; set; }
 }
+
+// ---- Entered in the app (phase 2) ----
+
+/// <summary>A tournament created in the app (tournaments.json). Fixtures are not generated yet.</summary>
+public class TournamentEntry
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    /// <summary>"2026-12-20"</summary>
+    public string StartDate { get; set; } = "";
+    /// <summary>Empty when not decided.</summary>
+    public string EndDate { get; set; } = "";
+    /// <summary>"league" or "knockout".</summary>
+    public string Format { get; set; } = "league";
+}
+
+/// <summary>Rules for the player auction, set by the organiser before it starts.</summary>
+public class AuctionSettings
+{
+    /// <summary>Money each team can spend in total.</summary>
+    public int Purse { get; set; } = 1000;
+    /// <summary>Opening bid for every player.</summary>
+    public int BasePrice { get; set; } = 20;
+    /// <summary>Each new bid is the last bid plus this.</summary>
+    public int Increment { get; set; } = 10;
+    /// <summary>Most players a team can buy.</summary>
+    public int MaxSquad { get; set; } = 12;
+}
+
+public class Bid
+{
+    public string TeamId { get; set; } = "";
+    public int Amount { get; set; }
+}
+
+/// <summary>The player being auctioned now and the bids so far, oldest first.</summary>
+public class Lot
+{
+    public string PlayerId { get; set; } = "";
+    public List<Bid> Bids { get; set; } = [];
+}
+
+/// <summary>A team's bidder who has entered the online auction room.</summary>
+public class JoinedCaptain
+{
+    public string TeamId { get; set; } = "";
+    public string Name { get; set; } = "";
+}
+
+/// <summary>The auction (auction.json). Everyone can see it.</summary>
+public class AuctionState
+{
+    public AuctionSettings Settings { get; set; } = new();
+    public Lot? Lot { get; set; }
+    /// <summary>Players who got no bid. They can be brought back later.</summary>
+    public List<string> Unsold { get; set; } = [];
+    /// <summary>Bidders in the online room, by team id.</summary>
+    public Dictionary<string, JoinedCaptain> Joined { get; set; } = [];
+}
+
+/// <summary>Mobile numbers (private.json). Only the organiser can see these.</summary>
+public class PrivateData
+{
+    /// <summary>Players' mobile numbers (+919876543210), by player id.</summary>
+    public Dictionary<string, string> Contacts { get; set; } = [];
+    /// <summary>The mobile number allowed to bid for each team in the online room, by team id.</summary>
+    public Dictionary<string, string> Bidders { get; set; } = [];
+}

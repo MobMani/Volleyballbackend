@@ -1,18 +1,44 @@
 @api = http://localhost:5080/api
 
-GET {{api}}/tournament
-
-###
-GET {{api}}/rules
-
-###
-GET {{api}}/teams
-
-###
-GET {{api}}/players
-
-###
-GET {{api}}/matches?status=completed
+### Anyone can read
+GET {{api}}/state
 
 ###
 GET {{api}}/standings
+
+### Log in (development: the organiser 0000000000 always uses 123456)
+POST {{api}}/auth/code
+Content-Type: application/json
+
+{ "phone": "0000000000" }
+
+###
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "phone": "0000000000", "code": "123456" }
+
+### Requests below use the token from the log-in above
+@token = {{login.response.body.token}}
+
+GET {{api}}/auth/me
+Authorization: Bearer {{token}}
+
+###
+POST {{api}}/teams
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Smashers", "shortName": "SMA", "logo": "" }
+
+###
+POST {{api}}/players
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Arjun Nair", "position": "Setter", "photo": "", "mobile": "9876543210" }
+
+###
+GET {{api}}/private
+Authorization: Bearer {{token}}

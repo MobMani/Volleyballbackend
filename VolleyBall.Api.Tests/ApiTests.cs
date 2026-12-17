@@ -83,8 +83,8 @@ public class ApiTests : IDisposable
     [Fact]
     public async Task Works_out_the_standings()
     {
-        var table = await _http.GetFromJsonAsync<List<Standing>>("/api/standings");
-        Assert.Equal(["b", "a"], table!.Select(s => s.TeamId));
+        var table = (await _http.GetFromJsonAsync<List<Standing>>("/api/standings"))!;
+        Assert.Equal(["b", "a"], table.Select(s => s.TeamId));
         Assert.Equal(3, table[0].Points);
     }
 
