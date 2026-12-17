@@ -24,7 +24,11 @@ var fileJson = new JsonSerializerOptions();
 UseAppJson(fileJson);
 
 builder.Services.AddControllers().AddJsonOptions(o => UseAppJson(o.JsonSerializerOptions));
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(o =>
+{
+    o.AddDocumentTransformer<BearerSecurityTransformer>();
+    o.AddOperationTransformer<BearerSecurityTransformer>();
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 
@@ -91,6 +95,13 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi(); // the API description: /openapi/v1.json
+    // Swagger UI to read and try the API: http://localhost:5080/swagger
+    app.UseSwaggerUI(o =>
+    {
+        o.SwaggerEndpoint("/openapi/v1.json", "VolleyBall API v1");
+        o.DocumentTitle = "VolleyBall API";
+        o.EnablePersistAuthorization(); // keep the pasted token across page reloads
+    });
 }
 
 app.UseCors();

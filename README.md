@@ -32,6 +32,10 @@ dotnet run --project VolleyBall.Api
 The API listens on http://localhost:5080. In Visual Studio, open `VolleyBall.slnx` and press
 F5. The description of every endpoint is at http://localhost:5080/openapi/v1.json while developing.
 
+**Swagger UI** (development only): http://localhost:5080/swagger lists every endpoint and lets you
+try it. For the ones with a padlock, call `POST /api/auth/login` with `{ "phone": "..." }`, copy the
+`token` from the answer, click **Authorize** and paste it (without "Bearer ").
+
 ```
 dotnet test
 ```
