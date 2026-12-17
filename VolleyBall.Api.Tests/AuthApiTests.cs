@@ -30,6 +30,18 @@ public class AuthApiTests : IDisposable
     }
 
     [Fact]
+    public async Task Logs_in_with_only_the_number_when_no_code_is_required()
+    {
+        using var api = new ApiFactory { RequireCode = false };
+        var http = api.CreateClient();
+        var login = await http.PostAsJsonAsync("/api/auth/login", new { phone = "9876543210" });
+        login.EnsureSuccessStatusCode();
+        var body = await login.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(ApiFactory.Player, body.GetProperty("user").GetProperty("phone").GetString());
+        Assert.False(string.IsNullOrEmpty(body.GetProperty("token").GetString()));
+    }
+
+    [Fact]
     public async Task Refuses_a_wrong_code_and_numbers_it_cannot_send_sms_to()
     {
         var http = _api.CreateClient();

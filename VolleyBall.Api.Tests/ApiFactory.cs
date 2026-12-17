@@ -15,12 +15,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     public string Folder { get; } = TestData.NewFolder();
 
+    /// <summary>Whether logging in needs the SMS code.</summary>
+    public bool RequireCode { get; init; } = true;
+
     protected override void ConfigureWebHost(IWebHostBuilder b)
     {
         b.UseSetting("DataFolder", Folder);
         b.UseSetting("Auth:Admins:0", Admin);
         b.UseSetting("Auth:JwtKey", "test-key-test-key-test-key-test-key-1234");
         b.UseSetting("Auth:LogCodes", "false");
+        b.UseSetting("Auth:RequireCode", RequireCode ? "true" : "false");
         foreach (var phone in new[] { Admin, Player, Bidder }) b.UseSetting($"Auth:TestCodes:{phone}", Code);
     }
 
