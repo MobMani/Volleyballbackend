@@ -6,7 +6,7 @@ namespace VolleyBall.Api.Services;
 /// When a set and a match are over. A set is won by the first team to reach the set's points
 /// (25, or 15 in the deciding set) with a lead of 2; if it is close, play goes on until one team
 /// leads by 2 (26-24, 27-25, ...). Change the points with setPoints and decidingSetPoints in
-/// tournament.json. The same rules are in src/app/services/set-rules.ts.
+/// tournament.json. The same rules are in the Angular app, src/app/services/set-rules.ts.
 /// </summary>
 public static class SetRules
 {

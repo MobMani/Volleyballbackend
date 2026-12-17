@@ -1,6 +1,6 @@
 namespace VolleyBall.Api.Models;
 
-// These match src/app/models/models.ts in the Angular app, so the JSON files keep the same shape.
+// These match src/app/models/models.ts in the Angular app (MobMani/VolleyBall), so the JSON files keep the same shape.
 // Property names are written in camelCase (see JsonOptions in Program.cs).
 
 public class PointsConfig

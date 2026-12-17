@@ -5,7 +5,6 @@ public class AuthOptions
 {
     /// <summary>
     /// Organisers' mobile numbers, e.g. ["+919876543210"]. They can change everything.
-    /// (This replaces src/app/admins.ts and the organiser() line in firestore.rules.)
     /// </summary>
     public string[] Admins { get; set; } = [];
 

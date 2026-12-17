@@ -2,7 +2,7 @@ using VolleyBall.Api.Models;
 
 namespace VolleyBall.Api.Services;
 
-/// <summary>The auction rules. The same as src/app/services/auction-rules.ts.</summary>
+/// <summary>The auction rules. The same as src/app/services/auction-rules.ts in the Angular app.</summary>
 public static class AuctionRules
 {
     /// <summary>The amount the next bid must be: the base price, then the last bid plus the increment.</summary>

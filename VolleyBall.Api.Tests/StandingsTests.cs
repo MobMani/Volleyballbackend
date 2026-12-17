@@ -3,7 +3,7 @@ using VolleyBall.Api.Services;
 
 namespace VolleyBall.Api.Tests;
 
-/// <summary>The same cases as src/app/services/standings.spec.ts.</summary>
+/// <summary>The same cases as src/app/services/standings.spec.ts in the Angular app.</summary>
 public class StandingsTests
 {
     private static readonly Tournament T = new()

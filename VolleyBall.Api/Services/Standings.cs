@@ -3,7 +3,7 @@ using VolleyBall.Api.Models;
 namespace VolleyBall.Api.Services;
 
 /// <summary>
-/// The points table and the data checks. A C# copy of src/app/services/standings.ts:
+/// The points table and the data checks. A C# copy of src/app/services/standings.ts in the Angular app:
 /// keep the two the same until the Angular app reads the table from the API.
 /// </summary>
 public static class Standings

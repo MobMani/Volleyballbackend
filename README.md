@@ -1,17 +1,17 @@
 # Volleyball API
 
-ASP.NET Core Web API (.NET 10) for the volleyball app. There is no database: the data is kept in
+ASP.NET Core Web API (.NET 10) for the volleyball app. The Angular app that uses it is in its own
+repository: [MobMani/VolleyBall](https://github.com/MobMani/VolleyBall). There is no database: the data is kept in
 JSON files in `VolleyBall.Api/App_Data`. The API handles logging in, checks every change against
 the rules, saves it, and tells every open app what changed.
 
 ```
-api/
   VolleyBall.slnx                 open this in Visual Studio
   VolleyBall.Api/
     App_Data/                     the data (.json) and uploaded pictures (uploads/)
     Auth/                         SMS log-in codes, tokens, settings
     Controllers/                  the HTTP endpoints, and who may call each one
-    Models/Models.cs              same shape as src/app/models/models.ts
+    Models/Models.cs              same shape as the app's src/app/models/models.ts
     Services/Commands.cs          every change and its rules (registering, auction, room)
     Services/AuctionRules.cs      next bid, purse, who may bid (same as auction-rules.ts)
     Services/Standings.cs         points table and data checks (same as standings.ts)
@@ -26,15 +26,30 @@ api/
 ## Run it
 
 ```
-dotnet run --project api/VolleyBall.Api      # or "npm run api" from the app folder
+dotnet run --project VolleyBall.Api
 ```
 
-The API listens on http://localhost:5080. In Visual Studio, open `api/VolleyBall.slnx` and press
+The API listens on http://localhost:5080. In Visual Studio, open `VolleyBall.slnx` and press
 F5. The description of every endpoint is at http://localhost:5080/openapi/v1.json while developing.
 
 ```
-dotnet test api
+dotnet test
 ```
+
+### With the Angular app
+
+Clone both repositories side by side:
+
+```
+volleyball-app/
+  VolleyBall/            the Angular app (https://github.com/MobMani/VolleyBall)
+  Volleyballbackend/     this API
+```
+
+Start the API here (`dotnet run --project VolleyBall.Api`), then `npm start` in the app. The app's
+development server sends `/api` requests to http://localhost:5080, so nothing else needs setting.
+If the app is put online on a different site from the API, add the app's address to
+`Cors:Origins` and set the API's address in the app's `src/app/api.config.ts`.
 
 ## Log in and SMS
 
@@ -163,7 +178,7 @@ Keep `Auth:JwtKey` out of git: set it on the server as the environment variable 
 ## Deploy
 
 ```
-dotnet publish api/VolleyBall.Api -c Release -o publish
+dotnet publish VolleyBall.Api -c Release -o publish
 ```
 
 `App_Data` is **not** included in the published files, so a new release never overwrites the live

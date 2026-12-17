@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace VolleyBall.Api.Services;
 
-/// <summary>Mobile numbers, stored as "+919876543210". Same rules as src/app/services/phone.ts.</summary>
+/// <summary>Mobile numbers, stored as "+919876543210". Same rules as src/app/services/phone.ts in the Angular app.</summary>
 public static partial class Phone
 {
     public const string DefaultCountryCode = "+91";
